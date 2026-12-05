@@ -1,1 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OHHOHH 클랜 RP & 사녹 기록</title>
+  <style>
+    :root {
+      --bg: #0d1017;
+      --panel: #161b26;
+      --panel-2: #1d2433;
+      --line: #2a3347;
+      --text: #eef2f8;
+      --muted: #98a4b9;
+      --accent: #4ea8de;
+      --ok: #38d9a9;
+      --warn: #ffd43b;
+      --err: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 64px;
+    }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.3px; }
+    .desc { color: var(--muted); font-size: 14px; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button {
+      background: var(--accent);
+      color: #081018;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:hover:not(:disabled) { opacity: 0.92; }
+    button:active:not(:disabled) { transform: scale(0.99); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    .status-bar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status-ok { color: var(--ok); font-weight: 600; }
+    .status-err { color: var(--err); font-weight: 600; }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    input {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 9px;
+      min-width: 240px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.015); }
+    .rp { font-weight: 800; color: var(--accent); }
+    .tier-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .empty {
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top">
+      <div>
+        <h1>OHHOHH 클랜 RP 대시보드</h1>
+        <div class="desc">갱신 버튼을 누르면 PUBG 사녹(Savage_Main) 기록을 시트에 적립하고 최신 RP를 불러옵니다.</div>
+      </div>
+      <div class="actions">
+        <button id="syncBtn" type="button">새로고침 및 기록 불러오기</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div id="statusText">[새로고침 및 기록 불러오기] 버튼을 눌러 주세요.</div>
+      <div id="lastSyncText">최근 갱신: -</div>
+    </div>
+
+    <div class="controls">
+      <button id="tabRank" class="tab-btn active" type="button">클랜 랭킹</button>
+      <button id="tabLogs" class="tab-btn" type="button">사녹 경기 로그</button>
+      <input id="searchInput" type="text" placeholder="닉네임 또는 티어 검색..." />
+    </div>
+
+    <div id="rankSection" class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>순위</th>
+            <th>닉네임</th>
+            <th>총 RP</th>
+            <th>티어</th>
+            <th>사녹 판수</th>
+            <th>평균 딜량</th>
+            <th>플레이 RP</th>
+            <th>브리핑 RP</th>
+            <th>최근 경기일</th>
+          </tr>
+        </thead>
+        <tbody id="rankBody">
+          <tr><td colspan="9" class="empty">아직 불러온 데이터가 없습니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="logsSection" class="card hidden">
+      <table>
+        <thead>
+          <tr>
+            <th>날짜</th>
+            <th>닉네임</th>
+            <th>등수</th>
+            <th>생존팀</th>
+            <th>딜량</th>
+            <th>킬</th>
+            <th>기절</th>
+            <th>어시</th>
+            <th>부활</th>
+            <th>경기점수</th>
+          </tr>
+        </thead>
+        <tbody id="logsBody">
+          <tr><td colspan="10" class="empty">아직 불러온 경기 로그가 없습니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzt2EJz5SZlOhflNogS-YmaVFASfUoKNcZIQUVEEKxD4FE4uMn1_CcbweogIaD5mVT2/exec";
+
+    let playersData = [];
+    let logsData = [];
+    let currentTab = "rank";
+
+    const syncBtn = document.getElementById("syncBtn");
+    const statusText = document.getElementById("statusText");
+    const lastSyncText = document.getElementById("lastSyncText");
+    const searchInput = document.getElementById("searchInput");
+    const tabRank = document.getElementById("tabRank");
+    const tabLogs = document.getElementById("tabLogs");
+    const rankSection = document.getElementById("rankSection");
+    const logsSection = document.getElementById("logsSection");
+    const rankBody = document.getElementById("rankBody");
+    const logsBody = document.getElementById("logsBody");
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setStatus(msg, type = "") {
+      statusText.className = type === "ok" ? "status-ok" : type === "err" ? "status-err" : "";
+      statusText.textContent = msg;
+    }
+
+    function pickValue(row, keys, fallback = "-") {
+      for (const k of keys) {
+        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== "") {
+          return row[k];
+        }
+      }
+      return fallback;
+    }
+
+    function normalizePayload(raw) {
+      const root = raw && raw.data && typeof raw.data === "object" ? raw.data : raw;
+      const entries = root && typeof root === "object" ? Object.entries(root) : [];
+
+      let foundPlayers = [];
+      let foundLogs = [];
+
+      for (const [sheetName, rows] of entries) {
+        if (!Array.isArray(rows) || rows.length === 0) continue;
+        const lower = sheetName.toLowerCase();
+        const sample = rows[0] || {};
+        const keys = Object.keys(sample);
+
+        const looksLikeLogs =
+          lower.includes("log") ||
+          keys.some((k) => ["등수", "생존팀", "딜량", "킬", "기절", "어시", "부활", "경기점수"].includes(k));
+
+        if (looksLikeLogs) {
+          foundLogs = foundLogs.concat(rows);
+        } else {
+          foundPlayers = foundPlayers.concat(rows);
+        }
+      }
+
+      return { players: foundPlayers, logs: foundLogs };
+    }
+
+    function renderRank() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = playersData.filter((row) => {
+        if (!q) return true;
+        const nick = String(pickValue(row, ["닉네임", "Naeil_OHH", "내일", "name"], "")).toLowerCase();
+        const tier = String(pickValue(row, ["티어", "[배치] 브론즈 Ⅳ", "브론즈 Ⅳ", "tier"], "")).toLowerCase();
+        return nick.includes(q) || tier.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        rankBody.innerHTML = `<tr><td colspan="9" class="empty">표시할 랭킹 데이터가 없습니다.</td></tr>`;
+        return;
+      }
+
+      rankBody.innerHTML = filtered
+        .map((row, idx) => {
+          const rank = pickValue(row, ["순위", "rank"], idx + 1);
+          const nick = pickValue(row, ["닉네임", "Naeil_OHH", "내일", "name"]);
+          const totalRp = pickValue(row, ["총 RP", "총RP", "RP", "rp"], 0);
+          const tier = pickValue(row, ["티어", "[배치] 브론즈 Ⅳ", "브론즈 Ⅳ", "tier"], "미배치");
+          const games = pickValue(row, ["사녹 판수", "판수", "경기수", "games"], 0);
+          const avgDmg = pickValue(row, ["평균 딜량", "평균딜량", "avgDamage"], 0);
+          const playRp = pickValue(row, ["플레이 RP", "플레이RP", "playRp"], 0);
+          const briefRp = pickValue(row, ["브리핑 RP", "브리핑RP", "briefRp"], 0);
+          const lastDate = pickValue(row, ["최근 경기일", "날짜", "최근갱신", "date"]);
+
+          return `
+            <tr>
+              <td>${escapeHtml(rank)}</td>
+              <td><strong>${escapeHtml(nick)}</strong></td>
+              <td class="rp">${escapeHtml(totalRp)}</td>
+              <td><span class="tier-badge">${escapeHtml(tier)}</span></td>
+              <td>${escapeHtml(games)}</td>
+              <td>${escapeHtml(avgDmg)}</td>
+              <td>${escapeHtml(playRp)}</td>
+              <td>${escapeHtml(briefRp)}</td>
+              <td>${escapeHtml(lastDate)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderLogs() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = logsData.filter((row) => {
+        if (!q) return true;
+        const nick = String(pickValue(row, ["닉네임", "Naeil_OHH", "내일", "name"], "")).toLowerCase();
+        const date = String(pickValue(row, ["날짜", "date"], "")).toLowerCase();
+        return nick.includes(q) || date.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        logsBody.innerHTML = `<tr><td colspan="10" class="empty">표시할 경기 로그가 없습니다.</td></tr>`;
+        return;
+      }
+
+      logsBody.innerHTML = filtered
+        .map((row) => `
+          <tr>
+            <td>${escapeHtml(pickValue(row, ["날짜", "date"]))}</td>
+            <td><strong>${escapeHtml(pickValue(row, ["닉네임", "Naeil_OHH", "내일", "name"]))}</strong></td>
+            <td>${escapeHtml(pickValue(row, ["등수", "rank"]))}</td>
+            <td>${escapeHtml(pickValue(row, ["생존팀", "aliveTeams"]))}</td>
+            <td>${escapeHtml(pickValue(row, ["딜량", "damage"]))}</td>
+            <td>${escapeHtml(pickValue(row, ["킬", "kills"]))}</td>
+            <td>${escapeHtml(pickValue(row, ["기절", "knocks"]))}</td>
+            <td>${escapeHtml(pickValue(row, ["어시", "assists"]))}</td>
+            <td>${escapeHtml(pickValue(row, ["부활", "revives"]))}</td>
+            <td class="rp">${escapeHtml(pickValue(row, ["경기점수", "score"]))}</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    async function loadDashboardData() {
+      syncBtn.disabled = true;
+      setStatus("시트에서 최신 데이터를 불러오는 중...");
+
+      try {
+        const res = await fetch(`${WEB_APP_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const json = await res.json();
+        if (json && json.ok === false) {
+          throw new Error(json.error || "스크립트 오류");
+        }
+
+        const parsed = normalizePayload(json);
+        playersData = parsed.players;
+        logsData = parsed.logs;
+
+        renderRank();
+        renderLogs();
+
+        const nowStr = new Date().toLocaleString("ko-KR");
+        lastSyncText.textContent = `최근 갱신: ${nowStr}`;
+        setStatus(`완료! 인원 ${playersData.length}명, 로그 ${logsData.length}건 불러옴`, "ok");
+      } catch (err) {
+        setStatus(`불러오기 실패: ${err.message}`, "err");
+      } finally {
+        syncBtn.disabled = false;
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const isRank = tab === "rank";
+      tabRank.classList.toggle("active", isRank);
+      tabLogs.classList.toggle("active", !isRank);
+      rankSection.classList.toggle("hidden", !isRank);
+      logsSection.classList.toggle("hidden", isRank);
+    }
+
+    syncBtn.addEventListener("click", loadDashboardData);
+    tabRank.addEventListener("click", () => switchTab("rank"));
+    tabLogs.addEventListener("click", () => switchTab("logs"));
+    searchInput.addEventListener("input", () => {
+      if (currentTab === "rank") renderRank();
+      else renderLogs();
+    });
+
+    loadDashboardData();
+  </script>
+</body>
+</html>
