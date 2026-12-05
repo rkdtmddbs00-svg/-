@@ -306,13 +306,23 @@
       setStatus("시트에서 최신 데이터를 불러오는 중입니다...");
 
       try {
-        const sep = WEB_APP_URL.includes("?") ? "&" : "?";
-        const url = `${WEB_APP_URL}${sep}_t=${Date.now()}`;
-        const res = await fetch(url, { method: "GET", cache: "no-store" });
+        const url = `${WEB_APP_URL}?v=${Date.now()}`;
+        const res = await fetch(url, {
+          method: "GET",
+          redirect: "follow",
+          cache: "no-store"
+        });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
-        const json = await res.json();
+        const text = await res.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error(`JSON 파싱 실패: ${text.slice(0, 80)}`);
+        }
+
         if (json.ok === false) {
           throw new Error(json.error || "스크립트 오류");
         }
@@ -323,7 +333,7 @@
         renderAll();
         const nowStr = new Date().toLocaleString("ko-KR");
         lastSyncText.textContent = `최근 갱신: ${nowStr}`;
-        setStatus(`완료! 인원 ${playersData.length}명, 로그 ${logsData.length}건 불러옴`, "ok");
+        setStatus(`완료! 인원 ${playersData.length}명, 로그 ${logsData.length}건 불러옴 (키: ${Object.keys(json).join(",")})`, "ok");
       } catch (err) {
         setStatus(`불러오기 실패: ${err.message}`, "err");
       } finally {
