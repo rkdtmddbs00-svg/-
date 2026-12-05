@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OHHOHH 클랜 RP & 사녹 기록</title>
+  <title>OHHOHH 클랜 RP 대시보드</title>
   <style>
     :root {
       --bg: #0d1017;
@@ -127,7 +127,7 @@
     <div class="top">
       <div>
         <h1>OHHOHH 클랜 RP 대시보드</h1>
-        <div class="desc">갱신 버튼을 누르면 최신 RP와 사녹 경기 기록을 불러옵니다.</div>
+        <div class="desc">갱신 버튼을 누르면 시트에 적립된 최신 RP와 사녹 경기 기록을 불러옵니다.</div>
       </div>
       <div>
         <button id="syncBtn" type="button">새로고침 및 기록 불러오기</button>
@@ -156,12 +156,13 @@
             <th>티어</th>
             <th>사녹 판수</th>
             <th>평균 딜량</th>
+            <th>플레이 RP</th>
             <th>브리핑 RP</th>
             <th>최근 경기일</th>
           </tr>
         </thead>
         <tbody id="rankBody">
-          <tr><td colspan="9" class="empty">아직 불러온 데이터가 없습니다.</td></tr>
+          <tr><td colspan="10" class="empty">아직 불러온 데이터가 없습니다.</td></tr>
         </tbody>
       </table>
     </div>
@@ -220,87 +221,17 @@
       statusText.textContent = msg;
     }
 
-    // 헤더 없는 시트1 행을 열 순서(A~L)대로 변환
-    function mapPlayerRow(row) {
-      if (Array.isArray(row)) {
-        return {
-          nick: row[0] || "",
-          alias: row[1] || "",
-          rp: Number(row[3]) || 0,
-          tier: row[5] || "미배치",
-          games: Number(row[6]) || 0,
-          avgDmg: Number(row[7]) || 0,
-          briefRp: Number(row[9]) || 0,
-          lastDate: row[10] || "-"
-        };
-      }
-      // 객체로 온 경우 첫 행 값들이 키 이름으로 잡혀 있으므로 Object.values 순서로 매핑
-      const vals = Object.values(row);
-      const keys = Object.keys(row);
-      if (keys.includes("Naeil_OHH") || keys.includes("내일") || keys.includes("[배치] 브론즈 Ⅳ")) {
-        return {
-          nick: vals[0] || "",
-          alias: vals[1] || "",
-          rp: Number(vals[3]) || 0,
-          tier: vals[5] || "미배치",
-          games: Number(vals[6]) || 0,
-          avgDmg: Number(vals[7]) || 0,
-          briefRp: Number(vals[9]) || 0,
-          lastDate: vals[10] || "-"
-        };
-      }
-      return {
-        nick: row["닉네임"] || row.playerName || vals[0] || "",
-        alias: row["별명"] || vals[1] || "",
-        rp: Number(row["총 RP"] ?? row.rp ?? vals[3]) || 0,
-        tier: row["티어"] || row.tier || vals[5] || "미배치",
-        games: Number(row["사녹 판수"] ?? row.games ?? vals[6]) || 0,
-        avgDmg: Number(row["평균 딜량"] ?? row.avgDamage ?? vals[7]) || 0,
-        briefRp: Number(row["브리핑 RP"] ?? row.briefRp ?? vals[9]) || 0,
-        lastDate: row["최근 경기일"] || row.date || vals[10] || "-"
-      };
-    }
-
-    function normalizePayload(raw) {
-      const root = raw && raw.data && typeof raw.data === "object" ? raw.data : raw;
-      const entries = root && typeof root === "object" ? Object.entries(root) : [];
-
-      let players = [];
-      let logs = [];
-
-      for (const [name, rows] of entries) {
-        if (!Array.isArray(rows) || rows.length === 0) continue;
-        const lower = name.toLowerCase();
-        const first = rows[0];
-        const keys = Array.isArray(first) ? [] : Object.keys(first);
-
-        if (lower.includes("log") || keys.includes("matchId") || keys.includes("winPlace")) {
-          logs = logs.concat(rows);
-        } else {
-          // 헤더 없이 첫 행(Naeil_OHH)이 키로 소실된 객체 배열인 경우 첫 행 복원
-          if (!Array.isArray(first) && keys.includes("Naeil_OHH")) {
-            players.push(mapPlayerRow(keys));
-          }
-          rows.forEach(r => players.push(mapPlayerRow(r)));
-        }
-      }
-
-      players = players.filter(p => p.nick);
-      players.sort((a, b) => b.rp - a.rp);
-      return { players, logs };
-    }
-
     function renderRank() {
       const q = searchInput.value.trim().toLowerCase();
       const list = playersData.filter(p =>
         !q ||
-        String(p.nick).toLowerCase().includes(q) ||
-        String(p.alias).toLowerCase().includes(q) ||
-        String(p.tier).toLowerCase().includes(q)
+        String(p.nick || "").toLowerCase().includes(q) ||
+        String(p.alias || "").toLowerCase().includes(q) ||
+        String(p.tier || "").toLowerCase().includes(q)
       );
 
       if (list.length === 0) {
-        rankBody.innerHTML = `<tr><td colspan="9" class="empty">표시할 데이터가 없습니다.</td></tr>`;
+        rankBody.innerHTML = `<tr><td colspan="10" class="empty">표시할 데이터가 없습니다.</td></tr>`;
         return;
       }
 
@@ -309,11 +240,12 @@
           <td>${i + 1}</td>
           <td><strong>${esc(p.nick)}</strong></td>
           <td>${esc(p.alias)}</td>
-          <td class="rp">${esc(p.rp)}</td>
+          <td class="rp">${esc(p.totalRP)}</td>
           <td><span class="tier-badge">${esc(p.tier)}</span></td>
           <td>${esc(p.games)}</td>
           <td>${esc(p.avgDmg)}</td>
-          <td>${esc(p.briefRp)}</td>
+          <td>${esc(p.playRP)}</td>
+          <td>${esc(p.briefRP)}</td>
           <td>${esc(p.lastDate)}</td>
         </tr>
       `).join("");
@@ -323,8 +255,8 @@
       const q = searchInput.value.trim().toLowerCase();
       const list = logsData.filter(r =>
         !q ||
-        String(r.playerName || r["닉네임"] || "").toLowerCase().includes(q) ||
-        String(r.matchDate || r["날짜"] || "").toLowerCase().includes(q)
+        String(r.playerName || "").toLowerCase().includes(q) ||
+        String(r.matchDate || "").toLowerCase().includes(q)
       );
 
       if (list.length === 0) {
@@ -334,16 +266,16 @@
 
       logsBody.innerHTML = list.map(r => `
         <tr>
-          <td>${esc(r.matchDate || r["날짜"] || "-")}</td>
-          <td><strong>${esc(r.playerName || r["닉네임"] || "-")}</strong></td>
-          <td>${esc(r.winPlace ?? r["등수"] ?? "-")}</td>
-          <td>${esc(r.aliveTeams ?? r["생존팀"] ?? "-")}</td>
-          <td>${esc(r.damageDealt ?? r["딜량"] ?? 0)}</td>
-          <td>${esc(r.kills ?? r["킬"] ?? 0)}</td>
-          <td>${esc(r.DBNOs ?? r["기절"] ?? 0)}</td>
-          <td>${esc(r.assists ?? r["어시"] ?? 0)}</td>
-          <td>${esc(r.revives ?? r["부활"] ?? 0)}</td>
-          <td class="rp">${esc(r.matchScore ?? r["경기점수"] ?? 0)}</td>
+          <td>${esc(r.matchDate || "-")}</td>
+          <td><strong>${esc(r.playerName || "-")}</strong></td>
+          <td>${esc(r.winPlace ?? "-")}</td>
+          <td>${esc(r.aliveTeams ?? "-")}</td>
+          <td>${esc(r.damageDealt ?? 0)}</td>
+          <td>${esc(r.kills ?? 0)}</td>
+          <td>${esc(r.DBNOs ?? 0)}</td>
+          <td>${esc(r.assists ?? 0)}</td>
+          <td>${esc(r.revives ?? 0)}</td>
+          <td class="rp">${esc(r.matchScore ?? 0)}</td>
         </tr>
       `).join("");
     }
@@ -355,9 +287,8 @@
         const res = await fetch(`${WEB_APP_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
-        const parsed = normalizePayload(json);
-        playersData = parsed.players;
-        logsData = parsed.logs;
+        playersData = Array.isArray(json.players) ? json.players : [];
+        logsData = Array.isArray(json.logs) ? json.logs : [];
         renderRank();
         renderLogs();
         lastSyncText.textContent = `최근 갱신: ${new Date().toLocaleString("ko-KR")}`;
