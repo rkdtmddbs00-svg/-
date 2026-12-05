@@ -6,46 +6,59 @@
   <title>OHHOHH 클랜 RP 대시보드</title>
   <style>
     :root {
-      --bg: #0d1017;
-      --panel: #161b26;
-      --panel-2: #1d2433;
-      --line: #2a3347;
-      --text: #eef2f8;
-      --muted: #98a4b9;
-      --accent: #4ea8de;
-      --ok: #38d9a9;
-      --err: #ff6b6b;
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #192232;
+      --line: #273449;
+      --text: #eef3fb;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 24px 16px 64px;
     }
-    .container { max-width: 1140px; margin: 0 auto; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
     .top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
+      align-items: center;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    h1 { margin: 0 0 6px; font-size: 26px; }
-    .desc { color: var(--muted); font-size: 14px; }
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
     button {
       background: var(--accent);
-      color: #081018;
+      color: #061018;
       border: none;
-      border-radius: 10px;
-      padding: 11px 18px;
+      border-radius: 8px;
+      padding: 10px 16px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     .status-bar {
       background: var(--panel);
       border: 1px solid var(--line);
@@ -59,35 +72,33 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .status-ok { color: var(--ok); font-weight: 600; }
-    .status-err { color: var(--err); font-weight: 600; }
+    .status-ok { color: var(--ok); font-weight: 700; }
+    .status-err { color: var(--err); font-weight: 700; }
     .controls {
       display: flex;
       gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
       align-items: center;
-    }
-    input {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 9px;
-      min-width: 240px;
-      font-size: 14px;
-      outline: none;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
     .tab-btn {
       background: var(--panel);
-      color: var(--muted);
+      color: var(--text);
       border: 1px solid var(--line);
-      font-weight: 600;
     }
     .tab-btn.active {
-      background: var(--panel-2);
-      color: var(--text);
+      background: var(--accent);
+      color: #061018;
       border-color: var(--accent);
+    }
+    input {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+      min-width: 220px;
     }
     .card {
       background: var(--panel);
@@ -95,30 +106,31 @@
       border-radius: 12px;
       overflow-x: auto;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
     th, td {
-      padding: 12px 14px;
+      padding: 11px 12px;
       border-bottom: 1px solid var(--line);
       text-align: left;
+      font-size: 13.5px;
       white-space: nowrap;
     }
     th {
+      background: var(--panel-2);
       color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
+    }
+    tr:hover td {
       background: rgba(255, 255, 255, 0.02);
     }
-    .rp { font-weight: 800; color: var(--accent); }
-    .tier-badge {
-      display: inline-block;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: var(--panel-2);
-      border: 1px solid var(--line);
-      font-size: 12.5px;
-      font-weight: 600;
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
     }
-    .empty { padding: 32px; text-align: center; color: var(--muted); }
     .hidden { display: none; }
   </style>
 </head>
@@ -127,11 +139,9 @@
     <div class="top">
       <div>
         <h1>OHHOHH 클랜 RP 대시보드</h1>
-        <div class="desc">갱신 버튼을 누르면 시트에 적립된 최신 RP와 사녹 경기 기록을 불러옵니다.</div>
+        <p class="sub">갱신 버튼을 누르면 시트에 적립된 최신 RP와 사녹 경기 기록을 불러옵니다.</p>
       </div>
-      <div>
-        <button id="syncBtn" type="button">새로고침 및 기록 불러오기</button>
-      </div>
+      <button id="syncBtn" type="button">새로고침 및 기록 불러오기</button>
     </div>
 
     <div class="status-bar">
@@ -171,20 +181,176 @@
       <table>
         <thead>
           <tr>
-            <th>날짜</th>
+            <th>경기일시</th>
             <th>닉네임</th>
-            <th>등수</th>
+            <th>순위</th>
             <th>생존팀</th>
+            <th>생존시간(초)</th>
             <th>딜량</th>
             <th>킬</th>
             <th>기절</th>
             <th>어시</th>
             <th>부활</th>
-            <th>경기점수</th>
+            <th>점수변동</th>
           </tr>
         </thead>
         <tbody id="logsBody">
-          <tr><td colspan="10" class="empty">아직 불러온 경기 로그가 없습니다.</td></tr>
+          <tr><td colspan="11" class="empty">아직 불러온 경기 로그가 없습니다.</td></tr>
         </tbody>
       </table>
     </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzt2EJz5SZlOhflNogS-YmaVFASfUoKNcZIQUVEEKxD4FE4uMn1_CcbweogIaD5mVT2/exec";
+
+    let playersData = [];
+    let logsData = [];
+    let currentTab = "rank";
+
+    const syncBtn = document.getElementById("syncBtn");
+    const statusText = document.getElementById("statusText");
+    const lastSyncText = document.getElementById("lastSyncText");
+    const searchInput = document.getElementById("searchInput");
+    const tabRank = document.getElementById("tabRank");
+    const tabLogs = document.getElementById("tabLogs");
+    const rankSection = document.getElementById("rankSection");
+    const logsSection = document.getElementById("logsSection");
+    const rankBody = document.getElementById("rankBody");
+    const logsBody = document.getElementById("logsBody");
+
+    function setStatus(msg, type = "") {
+      statusText.className = type === "ok" ? "status-ok" : type === "err" ? "status-err" : "";
+      statusText.textContent = msg;
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderRank() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = playersData.filter((p) => {
+        if (!q) return true;
+        return [p.nickname, p.alias, p.tier, p.totalRp]
+          .some((v) => String(v ?? "").toLowerCase().includes(q));
+      });
+
+      if (filtered.length === 0) {
+        rankBody.innerHTML = `<tr><td colspan="10" class="empty">표시할 랭킹 데이터가 없습니다.</td></tr>`;
+        return;
+      }
+
+      rankBody.innerHTML = filtered.map((p, idx) => `
+        <tr>
+          <td>${escapeHtml(p.rank ?? idx + 1)}</td>
+          <td>${escapeHtml(p.nickname ?? "-")}</td>
+          <td>${escapeHtml(p.alias ?? "-")}</td>
+          <td>${escapeHtml(p.totalRp ?? 0)}</td>
+          <td>${escapeHtml(p.tier ?? "-")}</td>
+          <td>${escapeHtml(p.matches ?? "-")}</td>
+          <td>${escapeHtml(p.avgDamage ?? "-")}</td>
+          <td>${escapeHtml(p.playRp ?? "-")}</td>
+          <td>${escapeHtml(p.briefingRp ?? "-")}</td>
+          <td>${escapeHtml(p.lastMatchDate ?? "-")}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderLogs() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = logsData.filter((item) => {
+        if (!q) return true;
+        return [item.playerName, item.nickname, item.matchId, item.matchDate]
+          .some((v) => String(v ?? "").toLowerCase().includes(q));
+      });
+
+      if (filtered.length === 0) {
+        logsBody.innerHTML = `<tr><td colspan="11" class="empty">표시할 경기 로그가 없습니다.</td></tr>`;
+        return;
+      }
+
+      logsBody.innerHTML = filtered.slice(0, 300).map((item) => {
+        const rawDate = String(item.matchDate ?? "");
+        const dateLabel = rawDate.length >= 10 ? rawDate.slice(0, 10) : rawDate || "-";
+        const dmg = typeof item.damageDealt === "number" ? item.damageDealt.toFixed(1) : (item.damageDealt ?? "-");
+        return `
+          <tr>
+            <td>${escapeHtml(dateLabel)}</td>
+            <td>${escapeHtml(item.playerName ?? item.nickname ?? "-")}</td>
+            <td>${escapeHtml(item.winPlace ?? "-")}</td>
+            <td>${escapeHtml(item.aliveTeams ?? "-")}</td>
+            <td>${escapeHtml(item.timeSurvived ?? "-")}</td>
+            <td>${escapeHtml(dmg)}</td>
+            <td>${escapeHtml(item.kills ?? "-")}</td>
+            <td>${escapeHtml(item.DBNOs ?? "-")}</td>
+            <td>${escapeHtml(item.assists ?? "-")}</td>
+            <td>${escapeHtml(item.revives ?? "-")}</td>
+            <td>${escapeHtml(item.matchScore ?? "-")}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderRank();
+      renderLogs();
+    }
+
+    async function loadDashboardData() {
+      syncBtn.disabled = true;
+      setStatus("시트에서 최신 데이터를 불러오는 중입니다...");
+
+      try {
+        const sep = WEB_APP_URL.includes("?") ? "&" : "?";
+        const url = `${WEB_APP_URL}${sep}_t=${Date.now()}`;
+        const res = await fetch(url, { method: "GET", cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const json = await res.json();
+        if (json.ok === false) {
+          throw new Error(json.error || "스크립트 오류");
+        }
+
+        playersData = Array.isArray(json.players) ? json.players : [];
+        logsData = Array.isArray(json.logs) ? json.logs : [];
+
+        renderAll();
+        const nowStr = new Date().toLocaleString("ko-KR");
+        lastSyncText.textContent = `최근 갱신: ${nowStr}`;
+        setStatus(`완료! 인원 ${playersData.length}명, 로그 ${logsData.length}건 불러옴`, "ok");
+      } catch (err) {
+        setStatus(`불러오기 실패: ${err.message}`, "err");
+      } finally {
+        syncBtn.disabled = false;
+      }
+    }
+
+    tabRank.addEventListener("click", () => {
+      currentTab = "rank";
+      tabRank.classList.add("active");
+      tabLogs.classList.remove("active");
+      rankSection.classList.remove("hidden");
+      logsSection.classList.add("hidden");
+    });
+
+    tabLogs.addEventListener("click", () => {
+      currentTab = "logs";
+      tabLogs.classList.add("active");
+      tabRank.classList.remove("active");
+      logsSection.classList.remove("hidden");
+      rankSection.classList.add("hidden");
+    });
+
+    searchInput.addEventListener("input", renderAll);
+    syncBtn.addEventListener("click", loadDashboardData);
+
+    loadDashboardData();
+  </script>
+</body>
+</html>
