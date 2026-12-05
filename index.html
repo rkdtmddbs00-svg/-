@@ -232,6 +232,23 @@
         .replace(/"/g, "&quot;");
     }
 
+    function formatDateSafe(val) {
+      if (val === null || val === undefined || val === "") return "-";
+      const str = String(val).trim();
+      const dt = new Date(str);
+      if (!isNaN(dt.getTime())) {
+        return dt.toISOString().slice(0, 10);
+      }
+      return str.length >= 10 ? str.slice(0, 10) : str;
+    }
+
+    function formatDamageSafe(val) {
+      if (val === null || val === undefined || val === "") return "-";
+      const num = Number(val);
+      if (!isNaN(num)) return num.toFixed(1);
+      return String(val);
+    }
+
     function renderRank() {
       const q = searchInput.value.trim().toLowerCase();
       const filtered = playersData.filter((p) => {
@@ -274,26 +291,21 @@
         return;
       }
 
-      logsBody.innerHTML = filtered.slice(0, 300).map((item) => {
-        const rawDate = String(item.matchDate ?? "");
-        const dateLabel = rawDate.length >= 10 ? rawDate.slice(0, 10) : rawDate || "-";
-        const dmg = typeof item.damageDealt === "number" ? item.damageDealt.toFixed(1) : (item.damageDealt ?? "-");
-        return `
-          <tr>
-            <td>${escapeHtml(dateLabel)}</td>
-            <td>${escapeHtml(item.playerName ?? item.nickname ?? "-")}</td>
-            <td>${escapeHtml(item.winPlace ?? "-")}</td>
-            <td>${escapeHtml(item.aliveTeams ?? "-")}</td>
-            <td>${escapeHtml(item.timeSurvived ?? "-")}</td>
-            <td>${escapeHtml(dmg)}</td>
-            <td>${escapeHtml(item.kills ?? "-")}</td>
-            <td>${escapeHtml(item.DBNOs ?? "-")}</td>
-            <td>${escapeHtml(item.assists ?? "-")}</td>
-            <td>${escapeHtml(item.revives ?? "-")}</td>
-            <td>${escapeHtml(item.matchScore ?? "-")}</td>
-          </tr>
-        `;
-      }).join("");
+      logsBody.innerHTML = filtered.map((item) => `
+        <tr>
+          <td>${escapeHtml(formatDateSafe(item.matchDate))}</td>
+          <td>${escapeHtml(item.playerName ?? item.nickname ?? "-")}</td>
+          <td>${escapeHtml(item.winPlace ?? "-")}</td>
+          <td>${escapeHtml(item.aliveTeams ?? "-")}</td>
+          <td>${escapeHtml(item.timeSurvived ?? "-")}</td>
+          <td>${escapeHtml(formatDamageSafe(item.damageDealt))}</td>
+          <td>${escapeHtml(item.kills ?? "-")}</td>
+          <td>${escapeHtml(item.DBNOs ?? "-")}</td>
+          <td>${escapeHtml(item.assists ?? "-")}</td>
+          <td>${escapeHtml(item.revives ?? "-")}</td>
+          <td>${escapeHtml(item.matchScore ?? "-")}</td>
+        </tr>
+      `).join("");
     }
 
     function renderAll() {
@@ -333,7 +345,7 @@
         renderAll();
         const nowStr = new Date().toLocaleString("ko-KR");
         lastSyncText.textContent = `최근 갱신: ${nowStr}`;
-        setStatus(`완료! 인원 ${playersData.length}명, 로그 ${logsData.length}건 불러옴 (키: ${Object.keys(json).join(",")})`, "ok");
+        setStatus(`완료! 인원 ${playersData.length}명, 로그 ${logsData.length}건 불러옴`, "ok");
       } catch (err) {
         setStatus(`불러오기 실패: ${err.message}`, "err");
       } finally {
